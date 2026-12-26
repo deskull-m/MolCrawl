@@ -25,6 +25,10 @@
 
 ## 04 – Evaluation
 
+- [Task-centric evaluation](04-evaluation/tasks_evaluation_framework.md) ([日本語](04-evaluation/tasks_evaluation_framework.ja.md))
+- [Evaluation dataset downloads](04-evaluation/eval_dataset_downloaders.md) ([日本語](04-evaluation/eval_dataset_downloaders.ja.md))
+- [Tokenizer paths](04-evaluation/tokenizer_paths.md) ([日本語](04-evaluation/tokenizer_paths.ja.md))
+
 - [BERT Checkpoint Tester](04-evaluation/README_bert_tester.md)
 - [GPT-2 Checkpoint Tester](04-evaluation/README_gpt2_tester.md)
 
@@ -60,6 +64,8 @@
 
 ## 09 – Future / Next-Generation Models
 
+- [Compound–protein integration proposal](09-future_models/COMPOUND_PROTEIN_MULTIMODAL_PROCESS.md) ([日本語](09-future_models/COMPOUND_PROTEIN_MULTIMODAL_PROCESS.ja.md))
+
 - [ChemBERTa-2 Implementation Summary](09-future_models/CHEMBERTA2_IMPLEMENTATION_SUMMARY.md)
 - [ChemBERTa-2 Training Guide](09-future_models/CHEMBERTA2_TRAINING_GUIDE.md)
 - [DNABERT-2 Implementation Summary](09-future_models/DNABERT2_IMPLEMENTATION_SUMMARY.md)
@@ -80,3 +86,4 @@ in time, so what it says is current.
 
 - [Adopted Checkpoints – genome BERT](11-decisions/GENOME_ADOPTED_CHECKPOINTS_BERT.md)
 - [Adopted Checkpoints – genome GPT-2](11-decisions/GENOME_ADOPTED_CHECKPOINTS_GPT2.md)
+- [Interpreting BERT seed comparisons](11-decisions/BERT_SEED_ARMS_WHAT_THEY_MEASURED.md) ([日本語](11-decisions/BERT_SEED_ARMS_WHAT_THEY_MEASURED.ja.md))

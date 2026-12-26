@@ -6,7 +6,14 @@
 [![Compounds Validation](https://github.com/mmai-framework-lab/MolCrawl/actions/workflows/compounds-validation.yml/badge.svg)](https://github.com/mmai-framework-lab/MolCrawl/actions/workflows/compounds-validation.yml)
 [![Documentation](https://github.com/mmai-framework-lab/MolCrawl/actions/workflows/documentation.yml/badge.svg)](https://github.com/mmai-framework-lab/MolCrawl/actions/workflows/documentation.yml)
 
-MolCrawl is a pipeline framework to construct biological multimodal foundational models designed to handle chemical and life science data in a unified manner.
+MolCrawl trains and evaluates separate foundation models for genome sequences,
+protein sequences, single-cell gene expression, compounds and molecular text.
+
+| Capability | Status |
+| --- | --- |
+| Per-modality pretraining and benchmarking | [Training configurations](molcrawl/tasks/pretrain/configs/) and [task evaluators](molcrawl/tasks/evaluation/) available |
+| Molecule descriptions and text-to-SMILES generation | [ChEBI-20 evaluation](molcrawl/tasks/evaluation/chebi20/evaluator.py) available |
+| Compound–protein alignment, binding prediction and target-conditioned generation | [Proposed design](docs/09-future_models/COMPOUND_PROTEIN_MULTIMODAL_PROCESS.md) ([日本語](docs/09-future_models/COMPOUND_PROTEIN_MULTIMODAL_PROCESS.ja.md)). No paired model or joint five-modality training entry point is provided |
 
 ---
 

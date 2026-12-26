@@ -386,8 +386,8 @@ bash workflows/eval-clinvar.sh
   and `predictions.txt` under `OUTPUT_DIR`.
 - Smoke runs land under `_smoke/<model-slug>/<RUNTAG>/`, failed runs
   (no `metrics.json`) under `_failed/<old_dir>/`.
-- See [`docs/04-evaluation/eval_dashboard.ja.md`](../docs/04-evaluation/eval_dashboard.ja.md)
-  for the full convention plus migration helpers.
+- See the [task evaluation guide](../docs/04-evaluation/tasks_evaluation_framework.md)
+  and [snapshot aggregator](../molcrawl/tasks/evaluation/_snapshot/aggregator.py) for report aggregation.
 
 ### Evaluation Directory Contents
 

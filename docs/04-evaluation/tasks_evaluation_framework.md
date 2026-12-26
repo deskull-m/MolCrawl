@@ -2,10 +2,7 @@
 
 This document explains how to use the evaluation framework added under
 `molcrawl/tasks/evaluation/`, which drives evaluation of the five
-foundation model families through a single pipeline.  See the following
-for the design and the six-phase rollout plan:
-
-- [`docs/_tmp/20260422-evaluator-implementation-plan.md`](../_tmp/20260422-evaluator-implementation-plan.md)
+foundation model families through a single pipeline. See the [evaluation packages](../../molcrawl/tasks/evaluation/) and [workflow catalogue](../../workflows/README.md).
 
 ## 1. Overview
 

@@ -142,4 +142,4 @@ useful for the Phase 6 snapshot pipeline and for licensing audits.
 ## 8. Related docs
 
 - Framework usage: [`tasks_evaluation_framework.md`](tasks_evaluation_framework.md)
-- Implementation plan: [`../_tmp/20260422-evaluator-implementation-plan.md`](../_tmp/20260422-evaluator-implementation-plan.md)
+- [Tokenizer paths](tokenizer_paths.md)

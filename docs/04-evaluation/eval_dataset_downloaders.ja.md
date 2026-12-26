@@ -128,4 +128,4 @@ GNOMAD_CHROM=chrX  bash workflows/data/eval-data-gnomad.sh
 ## 8. 関連
 
 - 評価フレームワーク使い方: [`tasks_evaluation_framework.ja.md`](tasks_evaluation_framework.ja.md)
-- 評価実装計画: [`../_tmp/20260422-evaluator-implementation-plan.md`](../_tmp/20260422-evaluator-implementation-plan.md)
+- [トークナイザーのパス](tokenizer_paths.ja.md)

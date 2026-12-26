@@ -1,8 +1,6 @@
 # タスク軸評価フレームワーク (JA)
 
-`molcrawl/tasks/evaluation/` 配下に導入された、5 つの foundation model 群を共通パイプラインで評価するためのフレームワークの使い方です。設計と全体計画は以下を参照してください。
-
-- [`docs/_tmp/20260422-evaluator-implementation-plan.md`](../_tmp/20260422-evaluator-implementation-plan.md): 6 段階の実装計画
+`molcrawl/tasks/evaluation/` 配下に導入された、5 つの foundation model 群を共通パイプラインで評価するためのフレームワークの使い方です。[評価コード](../../molcrawl/tasks/evaluation/) と [ワークフロー一覧](../../workflows/README.md) も参照してください。
 
 ## 1. 全体像
 
