@@ -6,24 +6,28 @@ Before running any scripts or applications, you must set the `LEARNING_SOURCE_DI
 
 ```bash
 # Set the environment variable
-export LEARNING_SOURCE_DIR="learning_source"
+export LEARNING_SOURCE_DIR="/absolute/path/to/learning_source"
 ```
 
-**Important**: All Python scripts in this project require the `LEARNING_SOURCE_DIR` environment variable to be set. If not set, scripts will exit with an error message.
+**Set an absolute path in every job.** Missing values can select unintended data.
+The molecular text BERT and RoBERTa configurations (small, medium and large)
+fall back to `./learning_source_20260105-molecule-nl` for input. Their output
+helpers come from `molcrawl.core.paths`. Set `MODEL_OUTPUT_ROOT` outside the
+input tree and check the resolved input before submitting a run.
 
 To make this permanent, add the export command to your shell configuration file:
 
 ```bash
 # For bash users
-echo 'export LEARNING_SOURCE_DIR="learning_source"' >> ~/.bashrc
+echo 'export LEARNING_SOURCE_DIR="/absolute/path/to/learning_source"' >> ~/.bashrc
 
 # For zsh users
-echo 'export LEARNING_SOURCE_DIR="learning_source"' >> ~/.zshrc
+echo 'export LEARNING_SOURCE_DIR="/absolute/path/to/learning_source"' >> ~/.zshrc
 ```
 
 **Cache Configuration**: Hugging Face cache directories are automatically configured within `{LEARNING_SOURCE_DIR}/.cache/huggingface/` to avoid filling up the root partition. For example, if `LEARNING_SOURCE_DIR` is set to `learning_source`, the default cache directory will be `learning_source/.cache/huggingface/`. The cache location is determined by the `LEARNING_SOURCE_DIR` environment variable, so changing `LEARNING_SOURCE_DIR` will also change where the cache is stored. The detailed configuration can be found in `molcrawl/core/env.sh`.
 
-Ensure your `LEARNING_SOURCE_DIR` points to a location with sufficient storage space (at least 100GB recommended).
+Plan storage for raw files, caches, intermediates and packed datasets together. See the [dataset statistics](../../README.md) for build sizes in tokens.
 
 ## Installation
 

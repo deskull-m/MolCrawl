@@ -67,10 +67,12 @@ export LEARNING_SOURCE_DIR="$(pwd)/learning_source"
 To make it permanent (bash example):
 
 ```bash
-echo 'export LEARNING_SOURCE_DIR="$(pwd)/learning_source"' >> ~/.bashrc
+printf 'export LEARNING_SOURCE_DIR=%q\n' "$LEARNING_SOURCE_DIR" >> ~/.bashrc
 ```
 
-Make sure this directory has at least 100GB of free space. Hugging Face cache will be stored inside `${LEARNING_SOURCE_DIR}/.cache/huggingface/`.
+Budget for raw data, temporary files and packed datasets separately.
+For example, 44,040,257,536 RNA tokens at two bytes each take about 82 GiB
+for the binary files alone. Keep space for the Arrow dataset as well. Hugging Face cache will be stored inside `${LEARNING_SOURCE_DIR}/.cache/huggingface/`.
 
 Model output must live outside `LEARNING_SOURCE_DIR`: BERT training refuses to start when its output directory is inside that tree.
 
@@ -113,11 +115,17 @@ this path automatically when it exists; otherwise set it manually.
 
 ### 4. Preprocess Raw Data (Download + Tokenize)
 
+Choose the commands for your modality. Run preparation, packing and training
+in a compute allocation on clusters. Direct commands and local shell wrappers
+run on the current host. Check the paths in each job, especially the
+[molecular text fallback paths](docs/01-getting_started/README.md).
+
 ```bash
 python molcrawl/data/genome_sequence/preparation.py assets/configs/genome_sequence.yaml
 python molcrawl/data/protein_sequence/preparation.py assets/configs/protein_sequence.yaml
 python molcrawl/data/rna/preparation.py assets/configs/rna.yaml
-python molcrawl/data/compounds/preparation.py assets/configs/compounds.yaml
+python molcrawl/data/compounds/preparation.py assets/configs/compounds.yaml --download-only --datasets zinc20 opv pc9_gap
+bash molcrawl/data/molecule_nat_lang/download_smolinstruct.sh
 python molcrawl/data/molecule_nat_lang/preparation.py assets/configs/molecule_nat_lang_config.yaml
 ```
 
@@ -130,14 +138,36 @@ python molcrawl/data/genome_sequence/dataset/prepare_gpt2.py assets/configs/geno
 python molcrawl/data/protein_sequence/dataset/prepare_gpt2.py assets/configs/protein_sequence.yaml
 python molcrawl/data/rna/dataset/prepare_gpt2.py assets/configs/rna.yaml
 
-# Compounds: packed 1024-token blocks, read by both the GPT-2 and the BERT configs
-MOLCRAWL_REPO="$(pwd)" ORGANIX13_DIR="${LEARNING_SOURCE_DIR}/compounds/organix13" \
-python scripts/run_phase1_2_training_ready_v4_packed.py
+# RNA GPT-2 also needs binary splits. BERT reads the Arrow dataset above.
+for split in train valid test; do
+  python scripts/rna_pack_to_bin.py --dataset "$LEARNING_SOURCE_DIR/rna/training_ready_hf_dataset" \
+    --split "$split" --out "$LEARNING_SOURCE_DIR/rna/training_ready_bin" || break
+done
 
 # Molecule NL: the configs read training_ready_hf_dataset_shuffled
 PREP_OUT_SUFFIX=_shuffled \
 python molcrawl/data/molecule_nat_lang/dataset/prepare_gpt2.py assets/configs/molecule_nat_lang_config.yaml
 ```
+
+#### Compounds only — assemble OrganiX13 before packing
+
+The download above requests ZINC20 and OPV first. The PC9 request fetches
+all six LlaMol files. Check the eight inputs under `compounds/data/` before
+starting the expensive merge. Use a fresh build directory for a new run.
+
+```bash
+export ORGANIX13_DIR="${LEARNING_SOURCE_DIR:?Set LEARNING_SOURCE_DIR}/compounds/organix13"
+python scripts/run_phase1_1_combine_all.py --check-only &&
+  python scripts/run_phase1_1_combine_all.py &&
+  MOLCRAWL_REPO="$(pwd)" PREP_OUT_SUFFIX="" python scripts/run_phase1_2_training_ready_v4_packed.py
+```
+
+The merge refuses to replace an existing `OrganiX13.parquet`. On Unix,
+the output filesystem must support hard links. If resuming from a verified
+Parquet file, run only the packing command after confirming the output paths
+are unused. Expect `training_ready_hf_dataset_gpt2` and
+`training_ready_hf_dataset_bert` under `$ORGANIX13_DIR`. If you redirect
+the build, check that the training configuration reads that same location.
 
 `molcrawl/data/compounds/dataset/prepare_gpt2.py` builds the GuacaMol benchmark dataset, not the pretraining corpus.
 

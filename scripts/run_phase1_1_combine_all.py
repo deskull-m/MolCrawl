@@ -1,59 +1,69 @@
-"""Phase 1-1: run combine_all.py against the new 20260708 build area.
+"""Build the OrganiX13 input for the packed BERT and GPT-2 datasets."""
 
-Reads 8 raw source parquets from `learning_source_20260708_compounds/compounds/data/`
-and writes a single OrganiX13.parquet to the same tree's organix13/ subdir. Uses
-the fixed combine_all.py (Phase 0-3 dedup) — no silent-skip risk since Phase 0-2
-verified the current code already raises FileNotFoundError.
-
-Reports:
-- per-source row count as logged
-- final combined row count (pre-dedup vs post-dedup)
-- ZINC20 inclusion confirmation
-"""
-from __future__ import annotations
-
+import argparse
 import logging
-import sys
+import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-logger = logging.getLogger("phase1_1")
+from molcrawl.data.compounds.dataset.dataset_config import CompoundDatasetType, get_dataset_info
 
-REPO = Path("/lustre/home/matsubara/riken-dataset-fundational-model")
-sys.path.insert(0, str(REPO))
-
-BUILD = Path("/lustre/home/matsubara/learning_source_20260708_compounds")
-RAW_ROOT = BUILD / "compounds"        # combine_all reads $RAW_ROOT/data/...
-SAVE_ROOT = BUILD / "compounds" / "organix13"
+OUTPUT = "OrganiX13.parquet"
 
 
-def main() -> int:
+def check_inputs(root: Path) -> None:
+    sources = [
+        get_dataset_info(kind).get_raw_path(root)
+        for kind in CompoundDatasetType
+        if kind != CompoundDatasetType.GUACAMOL
+    ]
+    missing = [str(path) for path in sources if not path.is_file() or not path.stat().st_size]
+    if missing:
+        raise FileNotFoundError("Missing or empty OrganiX13 inputs:\n" + "\n".join(missing))
+
+
+def build(root: Path, destination: Path) -> None:
+    import pyarrow.parquet as pq
+
     from molcrawl.data.compounds.dataset.organix13.combine_all import combine_all
 
-    logger.info("Build area: %s", BUILD)
-    logger.info("Raw data root: %s", RAW_ROOT)
-    logger.info("Output OrganiX13.parquet dir: %s", SAVE_ROOT)
+    destination.mkdir(parents=True, exist_ok=True)
+    # Keep incomplete output out of the packer's input path.
+    with TemporaryDirectory(dir=destination) as staging:
+        combine_all(str(root), staging)
+        result = Path(staging) / OUTPUT
+        meta = pq.read_metadata(result)
+        if not meta.num_rows or "smiles" not in meta.schema.names:
+            raise ValueError("Expected a nonempty OrganiX13 table with a smiles column")
+        # Publish only if no concurrent job has claimed the target.
+        if os.name == "nt":
+            result.rename(destination / OUTPUT)  # Windows rename refuses an existing file.
+        else:
+            os.link(result, destination / OUTPUT)
+        logging.info("Wrote %s rows to %s", meta.num_rows, destination / OUTPUT)
 
-    logger.info("=== calling combine_all(raw_data_path, save_path) ===")
-    combine_all(str(RAW_ROOT), str(SAVE_ROOT))
 
-    # Post-check: report OrganiX13.parquet contents
-    import pyarrow.parquet as pq
-    out = SAVE_ROOT / "OrganiX13.parquet"
-    if not out.exists():
-        logger.error("expected OrganiX13.parquet at %s but not found", out)
-        return 1
-    meta = pq.read_metadata(str(out))
-    logger.info("[OrganiX13.parquet] rows=%d, cols=%s, size=%.1f MB",
-                meta.num_rows, meta.schema.names, out.stat().st_size / 1024 / 1024)
-    # ZINC20 signature: sample a few SMILES and check for typical ZINC-like structures.
-    tbl = pq.read_table(str(out), columns=["smiles"])
-    smi_head = tbl.column("smiles").to_pylist()[:5]
-    logger.info("[first 5 SMILES]:")
-    for s in smi_head:
-        logger.info("    %s", s[:120])
-    return 0
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-only", action="store_true", help="Check source files without loading them")
+    args = parser.parse_args()
+    source = os.environ.get("LEARNING_SOURCE_DIR")
+    if not source:
+        parser.error("Set LEARNING_SOURCE_DIR to the parent of compounds/")
+    root = Path(source).resolve() / "compounds"
+    destination = Path(os.environ.get("ORGANIX13_DIR") or root / "organix13").resolve()
+    logging.basicConfig(level=logging.INFO)
+    try:
+        check_inputs(root)
+    except FileNotFoundError as error:
+        parser.error(str(error))
+    if args.check_only:
+        logging.info("Found all source files under %s", root / "data")
+        return
+    if (destination / OUTPUT).exists():
+        parser.error(f"{destination / OUTPUT} exists. Choose a fresh ORGANIX13_DIR.")
+    build(root, destination)
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()
